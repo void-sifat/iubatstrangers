@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IUBAT Strangers</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --text:#1b1f2a; --muted:#6b7280; --brand:#1f5eff; --me:#1f5eff; --them:#e8eaf1; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1218; --card:#181c25; --text:#eef0f6; --muted:#9aa3b2; --them:#252a36; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height:100%; margin:0; }
+  body { background:var(--bg); color:var(--text); font-family: system-ui, sans-serif; display:flex; flex-direction:column; }
+  header { padding:14px 16px; display:flex; justify-content:space-between; align-items:center; background:var(--card); border-bottom:1px solid var(--them); }
+  header b { font-size:18px; }
+  #online { color:var(--muted); font-size:13px; }
+  #home { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; gap:14px; }
+  #home h1 { margin:0; font-size:28px; }
+  #home p { color:var(--muted); max-width:320px; margin:0; }
+  button { border:0; border-radius:12px; padding:12px 18px; font-size:15px; cursor:pointer; background:var(--them); color:var(--text); }
+  button.primary { background:var(--brand); color:#fff; font-weight:600; padding:14px 28px; }
+  #chat { flex:1; display:none; flex-direction:column; min-height:0; }
+  #msgs { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:8px; }
+  .m { max-width:78%; padding:9px 13px; border-radius:16px; word-wrap:break-word; white-space:pre-wrap; }
+  .me { align-self:flex-end; background:var(--me); color:#fff; }
+  .them { align-self:flex-start; background:var(--them); }
+  .sys { align-self:center; color:var(--muted); font-size:13px; }
+  #typing { height:18px; padding:0 16px; color:var(--muted); font-size:12px; }
+  #bar { display:flex; gap:8px; padding:10px; background:var(--card); border-top:1px solid var(--them); padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px)); }
+  #bar input { flex:1; border:1px solid var(--them); background:var(--bg); color:var(--text); border-radius:12px; padding:12px; font-size:16px; outline:none; }
+  #actions { display:flex; gap:8px; padding:8px 10px 0; background:var(--card); }
+  #actions button { font-size:13px; padding:8px 12px; }
+</style>
+</head>
+<body>
+<header><b>🎓 IUBAT Strangers</b><span id="online"></span></header>
+
+<section id="home">
+  <h1>Ojana kono IUBAT-ian-er sathe kotha bolo</h1>
+  <p>Naam nai, photo nai. Shudhu text chat. Kharap behaviour korle report hobe. 18+ only.</p>
+  <button class="primary" id="startBtn">Chat shuru koro</button>
+</section>
+
+<section id="chat">
+  <div id="actions">
+    <button id="skipBtn">⏭ Skip</button>
+    <button id="reportBtn">🚩 Report</button>
+    <button id="stopBtn">✖ Stop</button>
+  </div>
+  <div id="msgs"></div>
+  <div id="typing"></div>
+  <div id="bar">
+    <input id="input" placeholder="Message likho..." maxlength="500" autocomplete="off" disabled>
+    <button class="primary" id="sendBtn" style="padding:12px 18px">Send</button>
+  </div>
+</section>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const $ = id => document.getElementById(id);
+const msgs = $('msgs'), input = $('input'), typing = $('typing');
+let connected = false, typingTimer;
+
+function add(text, cls) {
+  const d = document.createElement('div');
+  d.className = 'm ' + cls;
+  d.textContent = text;           // textContent = XSS safe
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function sys(t) { add(t, 'sys'); }
+function setConnected(v) { connected = v; input.disabled = !v; if (v) input.focus(); }
+
+$('startBtn').onclick = () => {
+  $('home').style.display = 'none';
+  $('chat').style.display = 'flex';
+  msgs.innerHTML = '';
+  socket.emit('start');
+};
+$('skipBtn').onclick = () => { msgs.innerHTML = ''; setConnected(false); socket.emit('skip'); };
+$('stopBtn').onclick = () => { socket.emit('stop'); setConnected(false); $('chat').style.display = 'none'; $('home').style.display = 'flex'; };
+$('reportBtn').onclick = () => { if (connected && confirm('Ei user ke report korbe?')) { socket.emit('report'); sys('Report pathano hoyeche.'); } };
+
+function send() {
+  const t = input.value.trim();
+  if (!t || !connected) return;
+  socket.emit('message', t);
+  add(t, 'me');
+  input.value = '';
+}
+$('sendBtn').onclick = send;
+input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+input.addEventListener('input', () => socket.emit('typing'));
+
+socket.on('online', n => $('online').textContent = n + ' online');
+socket.on('waiting', () => sys('Kauke khujchi...'));
+socket.on('matched', () => { setConnected(true); sys('Ekjon stranger paowa gese! Hi bolo 👋'); });
+socket.on('message', t => { typing.textContent = ''; add(t, 'them'); });
+socket.on('typing', () => { typing.textContent = 'Stranger likhche...'; clearTimeout(typingTimer); typingTimer = setTimeout(() => typing.textContent = '', 1500); });
+socket.on('partner_left', () => { setConnected(false); typing.textContent = ''; sys('Stranger chole gese. Skip chepe notun jon khujo.'); });
+socket.on('banned', () => { setConnected(false); sys('Onek report-er karone tomake disconnect kora hoyeche.'); });
+</script>
+</body>
+</html>
