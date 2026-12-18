@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06251d" />
+  <meta name="description" content="IUBATStrangers — Where IUBATians meet, chat & vibe." />
+  <title>IUBATStrangers — Meet, Chat & Vibe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="IUBATStrangers home">
+      <img src="/iubat-logo.png" alt="IUBAT logo" />
+      <span>IUBATStrangers</span>
+    </a>
+    <div class="online-pill"><span class="live-dot"></span><strong id="onlineCount">0</strong> IUBATians online</div>
+  </header>
+
+  <main>
+    <section id="landing" class="landing">
+      <div class="eyebrow"><i></i> ONLY FOR IUBATIANS <i></i></div>
+      <h1>Where IUBATians<br><span>meet, chat &amp; vibe.</span></h1>
+      <p class="intro">No student ID. No login. No drama.<br>Connect randomly with other students to chat, rant<br class="desktop"> about exams, share campus tea, or just vibe.</p>
+      <div class="perks"><span>✦ 100% Anonymous</span><span>✦ Direct Peer Matching</span><span>✦ Zero Registration</span></div>
+      <button id="findBtn" class="find-btn">Find an IUBATian <b>⚡</b></button>
+      <p class="agreement">By entering, you agree to keep conversation respectful and friendly.<br>Report inappropriate users instantly.</p>
+      <aside class="chill-card">
+        <div class="clover">☘</div><div><h3>Keep it chill.</h3><p>Talk about classes, life in Uttara, upcoming exams, or just vent freely. Never share phone numbers, addresses, or private photos. Disconnect anytime.</p></div>
+      </aside>
+    </section>
+
+    <section id="chat" class="chat-shell hidden" aria-live="polite">
+      <div class="chat-header">
+        <img src="/iubat-logo.png" alt="" />
+        <div class="chat-title"><strong id="connectionTitle">Finding an IUBATian…</strong><span><i class="live-dot"></i> <b id="chatOnline">0</b> online</span></div>
+        <button id="menuBtn" class="icon-btn" aria-label="Chat options">⋮</button>
+        <div id="menu" class="menu hidden"><button id="reportBtn">Report this user</button><button id="homeBtn">Back to home</button></div>
+      </div>
+      <div class="chat-content" id="chatContent">
+        <p id="statusLine" class="status-line">Looking for someone to vibe with…</p>
+        <div class="safety-note">Tip: This is an anonymous chat — keep it kind, keep it chill. Never share passwords, phone numbers, or private details.</div>
+        <div id="messages" class="messages"></div>
+        <div id="typingIndicator" class="typing-indicator hidden" aria-live="polite">
+          <span>Stranger is typing</span><span class="typing-dots"><i></i><i></i><i></i></span>
+        </div>
+      </div>
+      <div class="composer">
+        <button id="skipBtn" class="skip-btn"><span>Skip</span><b>×</b></button>
+        <form id="messageForm" class="message-form">
+          <input id="messageInput" type="text" maxlength="1000" placeholder="Type a message..." autocomplete="off" disabled />
+          <button id="sendBtn" class="send-btn" type="submit" aria-label="Send message" disabled>➤</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer"><strong>IUBATStrangers</strong><span>An independent student platform</span><small>Developed by Shaharia Sifat | CSE-262 · Built for the community</small></footer>
+
+  <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card"><div class="modal-icon">↗</div><h2 id="confirmTitle">Leave this conversation?</h2><p>You'll be disconnected from your current stranger and matched with someone new.</p><div class="modal-actions"><button id="cancelSkip" class="secondary-btn">Stay here</button><button id="confirmSkip" class="danger-btn">Yes, skip</button></div></div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
